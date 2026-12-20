@@ -1,3 +1,0 @@
-python-telegram-bot>=22,<23
-google-cloud-run>=0.10
-google-auth>=2.30
