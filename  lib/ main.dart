@@ -1,61 +1,42 @@
 
-import 'package:flutter/material.dart';
-void main() {
-  runApp(const ServerVPNApp());
-}
+name: Build SERVER VPN APK
 
-class ServerVPNApp extends StatelessWidget {
-  const ServerVPNApp({super.key});
+on:
+  workflow_dispatch:
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'SERVER VPN',
-      theme: ThemeData.dark(),
-      home: const HomePage(),
-    );
-  }
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF101018),
-      appBar: AppBar(
-        title: const Text('SERVER VPN'),
-        centerTitle: true,
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.shield,
-              size: 90,
-              color: Colors.pinkAccent,
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'SERVER VPN',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 30),
-            ElevatedButton(
-              onPressed: () {},
-              child: const Text('اتصال'),
-            ),
-            const SizedBox(height: 15),
-            const Text('YouTube  •  Snapchat  •  Other'),
-          ],
-        ),
-      ),
-    );
-  }
-}
+      - name: Check source code
+        run: |
+          echo "CURRENT BRANCH:"
+          git branch --show-current
+          echo "CURRENT COMMIT:"
+          git rev-parse --short HEAD
+          echo "MAIN DART FIRST LINES:"
+          sed -n '1,15p' lib/main.dart
+          if grep -q "material_ui" lib/main.dart; then
+            echo "ERROR: OLD CODE FOUND"
+            exit 1
+          fi
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SERVER-VPN-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
