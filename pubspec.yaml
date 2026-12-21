@@ -1,15 +1,21 @@
+
 name: server_vpn
-description: SERVER VPN Android UI starter project
+description: SERVER VPN Android application
 publish_to: 'none'
 version: 1.0.0+1
+
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.7.0 <4.0.0'
+
 dependencies:
   flutter:
     sdk: flutter
+  sing_box: ^1.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+
 flutter:
   uses-material-design: true
