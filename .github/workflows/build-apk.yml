@@ -12,24 +12,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Find Flutter project
+      - name: Check project files
         run: |
-          echo "CURRENT DIRECTORY:"
+          echo "PROJECT LOCATION:"
           pwd
-          echo "ROOT CONTENTS:"
+          echo "FILES:"
           ls -la
-          echo "MAIN DART FILES:"
-          find . -type f -name main.dart
+          echo "DART FILES:"
+          find . -name main.dart
           echo "PUBSPEC FILES:"
-          find . -type f -name pubspec.yaml
+          find . -name pubspec.yaml
 
-      - name: Check source
+      - name: Verify Flutter source
         run: |
-          if [ ! -f lib/main.dart ]; then
+          test -f lib/main.dart || {
             echo "ERROR: lib/main.dart not found"
             exit 1
-          fi
-          head -n 10 lib/main.dart
+          }
           grep -q "package:flutter/material.dart" lib/main.dart
 
       - name: Setup Flutter
