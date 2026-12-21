@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 void main() => runApp(const ServerVpnApp());
 
 class ServerVpnApp extends StatelessWidget {
