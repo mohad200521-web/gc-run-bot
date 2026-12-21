@@ -1,0 +1,49 @@
+
+name: Build SERVER VPN APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Find Flutter project
+        run: |
+          echo "CURRENT DIRECTORY:"
+          pwd
+          echo "ROOT CONTENTS:"
+          ls -la
+          echo "MAIN DART FILES:"
+          find . -type f -name main.dart
+          echo "PUBSPEC FILES:"
+          find . -type f -name pubspec.yaml
+
+      - name: Check source
+        run: |
+          if [ ! -f lib/main.dart ]; then
+            echo "ERROR: lib/main.dart not found"
+            exit 1
+          fi
+          head -n 10 lib/main.dart
+          grep -q "package:flutter/material.dart" lib/main.dart
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Build APK
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SERVER-VPN-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
