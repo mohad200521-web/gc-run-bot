@@ -1,5 +1,5 @@
 
-name: Build SERVER VPN APK
+name: Build SNAPCHAT VPN APK
 
 on:
   workflow_dispatch:
@@ -27,8 +27,12 @@ jobs:
           rm -rf android
           flutter create \
             --platforms=android \
-            --project-name=server_vpn \
-            --org=com.mohamad.servervpn .
+            --project-name=snapchat_vpn \
+            --org=com.mohamad.snapchatvpn .
+
+      - name: Set App Name
+        run: |
+          sed -i 's/android:label="snapchat_vpn"/android:label="SNAPCHAT VPN"/' android/app/src/main/AndroidManifest.xml
 
       - name: Get dependencies
         run: flutter pub get
@@ -39,5 +43,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SERVER-VPN-APK
+          name: SNAPCHAT-VPN-APK
           path: build/app/outputs/flutter-apk/app-release.apk
