@@ -5,25 +5,30 @@ import 'package:sing_box/sing_box.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await SingBox.instance.initialize(
-    const SingBoxOptions(
-      android: SingBoxAndroidOptions(
-        notificationTitle: 'SERVER VPN',
+  try {
+    await SingBox.instance.initialize(
+      const SingBoxOptions(
+        android: SingBoxAndroidOptions(
+          notificationTitle: 'SNAPCHAT VPN',
+          stopActionTitle: 'Disconnect',
+        ),
       ),
-    ),
-  );
+    );
 
-  runApp(const ServerVPNApp());
+    runApp(const SnapchatVPNApp());
+  } catch (e) {
+    runApp(InitializationErrorApp(error: e.toString()));
+  }
 }
 
-class ServerVPNApp extends StatelessWidget {
-  const ServerVPNApp({super.key});
+class SnapchatVPNApp extends StatelessWidget {
+  const SnapchatVPNApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'SERVER VPN',
+      title: 'SNAPCHAT VPN',
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF101827),
@@ -34,6 +39,30 @@ class ServerVPNApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const HomePage(),
+    );
+  }
+}
+
+class InitializationErrorApp extends StatelessWidget {
+  final String error;
+
+  const InitializationErrorApp({super.key, required this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        backgroundColor: const Color(0xFF101827),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(
+              'تعذر تشغيل محرك VPN:\n$error',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -55,14 +84,7 @@ class _HomePageState extends State<HomePage> {
   String country = '🇩🇪 ألمانيا';
   String status = 'غير متصل';
 
-  final protocols = [
-    'VLESS',
-    'VMess',
-    'SSH',
-    'Hysteria UDP',
-    'DNSTT',
-    'OpenVPN 3',
-  ];
+  final protocols = ['VLESS', 'VMess', 'Trojan'];
 
   final countries = [
     '🇩🇪 ألمانيا',
@@ -70,15 +92,30 @@ class _HomePageState extends State<HomePage> {
     '🇳🇱 هولندا',
     '🇺🇸 أمريكا',
     '🇨🇦 كندا',
-    '🇬🇧 بريطانيا',
+    '🇸🇪 السويد',
+    '🇫🇮 فنلندا',
     '🇮🇹 إيطاليا',
+    '🇯🇵 اليابان',
+    '🇰🇷 كوريا',
+    '🇦🇪 الإمارات',
+    '🇸🇦 السعودية',
   ];
 
   Future<void> connectVPN() async {
     final config = configController.text.trim();
 
     if (config.isEmpty) {
-      message('أدخل إعدادات خادم مصرح باستخدامه أولاً');
+      message('أدخل رابط خادم مصرح باستخدامه أولاً');
+      return;
+    }
+
+    final validProtocol =
+        (protocol == 'VLESS' && config.startsWith('vless://')) ||
+        (protocol == 'VMess' && config.startsWith('vmess://')) ||
+        (protocol == 'Trojan' && config.startsWith('trojan://'));
+
+    if (!validProtocol) {
+      message('الرابط لا يطابق البروتوكول المحدد');
       return;
     }
 
@@ -97,7 +134,7 @@ class _HomePageState extends State<HomePage> {
         status = 'متصل';
       });
 
-      message('تم الاتصال بنجاح');
+      message('تم تشغيل الاتصال');
     } catch (e) {
       if (!mounted) return;
 
@@ -115,7 +152,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> disconnectVPN() async {
-    setState(() => busy = true);
+    setState(() {
+      busy = true;
+      status = 'جارٍ الفصل...';
+    });
 
     try {
       await SingBox.instance.disconnect();
@@ -143,6 +183,30 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget buildCard(String title, Widget child) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: const Color(0xFF202D40),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.tealAccent,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     configController.dispose();
@@ -156,7 +220,7 @@ class _HomePageState extends State<HomePage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
-            'SERVER VPN',
+            'SNAPCHAT VPN',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
@@ -164,30 +228,35 @@ class _HomePageState extends State<HomePage> {
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 20),
-
+            const SizedBox(height: 15),
             const Icon(
-              Icons.shield,
-              size: 75,
+              Icons.shield_rounded,
+              size: 85,
               color: Colors.tealAccent,
             ),
-
-            const SizedBox(height: 15),
-
+            const SizedBox(height: 12),
             const Center(
               child: Text(
-                'اتصال آمن بالإنترنت',
-                style: TextStyle(fontSize: 19),
+                'SNAPCHAT VPN',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-
-            const SizedBox(height: 20),
-
+            const SizedBox(height: 8),
+            const Center(
+              child: Text(
+                'اتصال آمن بخادم VPN',
+                style: TextStyle(color: Colors.white60),
+              ),
+            ),
+            const SizedBox(height: 25),
             Center(
               child: Text(
                 status,
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 23,
                   fontWeight: FontWeight.bold,
                   color: connected
                       ? Colors.greenAccent
@@ -195,9 +264,7 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-
             const SizedBox(height: 25),
-
             buildCard(
               'اختيار الدولة',
               DropdownButton<String>(
@@ -219,9 +286,7 @@ class _HomePageState extends State<HomePage> {
                       },
               ),
             ),
-
             const SizedBox(height: 15),
-
             buildCard(
               'نوع البروتوكول',
               DropdownButton<String>(
@@ -243,27 +308,22 @@ class _HomePageState extends State<HomePage> {
                       },
               ),
             ),
-
             const SizedBox(height: 15),
-
             buildCard(
-              'إعدادات الخادم',
+              'رابط الخادم',
               TextField(
                 controller: configController,
-                maxLines: 5,
+                maxLines: 4,
                 enabled: !busy && !connected,
                 decoration: const InputDecoration(
-                  hintText:
-                      'الصق رابط الاتصال أو إعدادات الخادم هنا',
+                  hintText: 'الصق رابط VLESS أو VMess أو Trojan',
                   border: OutlineInputBorder(),
                 ),
               ),
             ),
-
             const SizedBox(height: 25),
-
             SizedBox(
-              height: 55,
+              height: 56,
               child: ElevatedButton.icon(
                 onPressed: busy
                     ? null
@@ -272,8 +332,8 @@ class _HomePageState extends State<HomePage> {
                         : connectVPN,
                 icon: Icon(
                   connected
-                      ? Icons.power_off
-                      : Icons.power_settings_new,
+                      ? Icons.power_settings_new
+                      : Icons.vpn_lock,
                 ),
                 label: Text(
                   busy
@@ -293,41 +353,22 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-
-            const SizedBox(height: 20),
-
+            const SizedBox(height: 25),
+            Center(
+              child: TextButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.telegram),
+                label: const Text('Join Us - قناة Telegram'),
+              ),
+            ),
             const Center(
               child: Text(
-                'SERVER VPN',
-                style: TextStyle(color: Colors.white54),
+                'SNAPCHAT VPN',
+                style: TextStyle(color: Colors.white38),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget buildCard(String title, Widget child) {
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: const Color(0xFF202D40),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.tealAccent,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          child,
-        ],
       ),
     );
   }
