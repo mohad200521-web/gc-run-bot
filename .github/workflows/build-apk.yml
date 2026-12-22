@@ -17,28 +17,24 @@ jobs:
         with:
           channel: stable
 
-      - name: Check Flutter files
+      - name: Check project files
         run: |
-          test -f lib/main.dart
           test -f pubspec.yaml
+          test -f lib/main.dart
 
       - name: Generate Android project
         run: |
-          rm -rf android
           flutter create \
             --platforms=android \
             --project-name=snapchat_vpn \
-            --org=com.mohamad.snapchatvpn .
+            --org=com.mohamad.snapchatvpn \
+            .
 
-      - name: Set App Name
-        run: |
-          sed -i 's/android:label="snapchat_vpn"/android:label="SNAPCHAT VPN"/' android/app/src/main/AndroidManifest.xml
-
-      - name: Get dependencies
+      - name: Install dependencies
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --release --target-platform android-arm64
+        run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
